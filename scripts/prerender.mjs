@@ -1,12 +1,16 @@
 // Renders every route to static HTML (SEO) + sitemap.xml + robots.txt
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const template = readFileSync(join(dist, "index.html"), "utf8");
-const { render, ROUTES } = await import(pathToFileURL(join(root, "dist-ssr", "entry-server.js")).href);
+// find the SSR entry whatever the bundler named it (entry-server.js or assets/entry-server-<hash>.js)
+const findEntry = (dir) => { for (const f of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, f.name); if (f.isDirectory()) { const r = findEntry(p); if (r) return r; } else if (/^entry-server.*\.js$/.test(f.name)) return p; } return null; };
+const entry = findEntry(join(root, "dist-ssr"));
+if (!entry) throw new Error("SSR entry not found in dist-ssr/");
+const { render, ROUTES } = await import(pathToFileURL(entry).href);
 const { SITE, TODO } = await import(pathToFileURL(join(root, "src", "data", "site.js")).href);
 const content = await import(pathToFileURL(join(root, "src", "data", "content.js")).href);
 

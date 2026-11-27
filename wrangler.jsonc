@@ -1,0 +1,12 @@
+// Cloudflare Workers — static assets only (the site is fully prerendered by `npm run build`).
+// Having this file stops Cloudflare's auto-configuration from injecting its Vite plugin into the build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dr-ahmed-kadry-web",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
