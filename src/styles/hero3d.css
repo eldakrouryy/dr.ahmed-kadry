@@ -1,0 +1,69 @@
+/* ---------- 3D jaw hero ---------- */
+.h3d { position: relative; height: 340vh; background: radial-gradient(80% 70% at 30% 45%, var(--white), var(--pearl) 55%, var(--mist) 100%); }
+.h3d-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.h3d-stage { position: absolute; top: 0; bottom: 0; left: 0; width: 58%; }
+.h3d-stage canvas { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity .8s var(--ease); }
+.h3d-stage.ready canvas { opacity: 1; }
+.h3d-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .8s var(--ease) .1s; }
+.h3d-stage.ready .h3d-poster { opacity: 0; }
+.h3d-ui { position: relative; height: 100%; pointer-events: none; }
+.h3d-intro .hin { animation-name: hin-up; }
+@keyframes hin-up { from { transform: translateY(18px); } }
+.h3d-intro, .h3d-cap { position: absolute; inset-inline-start: 0; top: 50%; width: min(520px, 46%); transform: translateY(-46%); opacity: 0; transition: opacity .6s var(--ease), transform .8s var(--ease); pointer-events: none; }
+.h3d-intro.on, .h3d-cap.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+.h3d-intro h1 { font-size: var(--t-hero); line-height: 1.3; }
+.h3d-intro h1 em { font-style: normal; color: var(--champ-deep); }
+.h3d-intro .lead { margin-top: var(--s-5); }
+.h3d-intro .actions { margin-top: var(--s-6); }
+.h3d-cap h2 { font-size: var(--t-2xl); margin: .5rem 0 var(--s-4); }
+.h3d-cap p { font-size: var(--t-md); color: var(--ink-2); max-width: 36ch; }
+.h3d-cap .story-num { color: var(--champ-deep); letter-spacing: 0; font-family: var(--f-body); font-size: var(--t-sm); font-weight: 600; }
+.h3d-meter { margin-top: var(--s-6); display: flex; align-items: center; gap: 1rem; max-width: 320px; }
+.h3d-meter i { flex: 1; height: 3px; background: var(--midnight); border-radius: 3px; transform-origin: right; transition: transform .2s linear; box-shadow: 0 0 0 0 transparent; position: relative; }
+.h3d-meter b { font-family: var(--f-latin); font-size: .9rem; min-width: 3.2ch; color: var(--midnight); }
+.h3d-scroll { position: absolute; bottom: 22px; inset-inline: 0; display: grid; justify-items: center; gap: .4rem; font-size: var(--t-xs); color: var(--ink-2); transition: opacity .5s; }
+.h3d-scroll span { background: oklch(1 0 0 / .85); padding: .3rem .9rem; border-radius: var(--r-pill); box-shadow: 0 4px 16px -8px oklch(0.2 0.05 264 / .3); }
+.h3d-scroll.off { opacity: 0; }
+.h3d-scroll i { width: 1px; height: 40px; background: linear-gradient(var(--champ-deep), transparent); animation: drip 2s var(--ease-io) infinite; transform-origin: top; }
+@media (max-width: 1100px) {
+  .h3d { height: 320vh; }
+  .h3d-stage { top: auto; width: 100%; height: 56%; }
+  .h3d-intro, .h3d-cap { top: 96px; width: 100%; transform: translateY(12px); }
+  .h3d-intro.on, .h3d-cap.on { transform: none; }
+  .h3d-intro h1 { font-size: clamp(2rem, 8.4vw, 2.6rem); }
+  .h3d-intro .lead { font-size: var(--t-base); margin-top: var(--s-3); }
+  .h3d-intro .actions { margin-top: var(--s-4); }
+  .h3d-intro .actions .btn--ghost { display: none; }
+  .h3d-cap h2 { font-size: var(--t-xl); }
+  .h3d-cap p { font-size: var(--t-base); }
+}
+
+/* ---------- before / after ---------- */
+.ba-wrap { position: relative; }
+.ba { --x: 50%; --y: 50%; position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--mist-2); isolation: isolate; touch-action: manipulation; cursor: pointer; }
+.ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ba-after { position: absolute; inset: 0; clip-path: circle(0% at var(--x) var(--y)); transition: clip-path .75s var(--ease); }
+.ba.full .ba-after { clip-path: circle(150% at var(--x) var(--y)); }
+.ba-switch { position: absolute; bottom: 14px; inset-inline-start: 50%; transform: translateX(50%); z-index: 3; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--r-pill); background: oklch(0.2 0.05 264 / .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ba-switch button { position: relative; z-index: 1; border: 0; background: none; color: var(--on-dark-muted); min-width: 64px; min-height: 36px; padding: 0 1rem; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 600; cursor: pointer; transition: color .3s; }
+.ba-switch button[aria-pressed="true"] { color: var(--midnight-2); }
+.ba-switch i { position: absolute; top: 4px; bottom: 4px; inset-inline-start: 4px; width: calc(50% - 4px); border-radius: var(--r-pill); background: var(--champ); transition: transform .5s var(--ease); }
+.case { display: grid; gap: var(--s-3); }
+.ba-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-6) var(--s-5); }
+.ba-grid .ba-cap { display: flex; justify-content: space-between; margin-top: .6rem; font-size: var(--t-sm); color: var(--muted); }
+.ba-grid .ba-cap b { font-family: var(--f-display); color: var(--ink); font-size: var(--t-md); }
+@media (max-width: 760px) { .ba-grid { grid-template-columns: 1fr; } }
+
+.proof-quote { font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.7; font-weight: 600; }
+.related { list-style: none; margin: var(--s-4) 0 0; padding: 0; border-top: 1px solid var(--line-2); }
+.related li { border-bottom: 1px solid var(--line-2); }
+.related a { display: flex; gap: 1.2rem; align-items: baseline; padding: 1.1rem 0; font-family: var(--f-display); font-size: var(--t-md); font-weight: 600; transition: color .2s, padding .4s var(--ease); }
+.related a span { font-family: var(--f-body); font-size: var(--t-xs); color: var(--champ-deep); min-width: 7rem; font-weight: 500; }
+.related a:hover { color: var(--champ-deep); padding-inline-start: .6rem; }
+
+/* ---------- rendering performance ---------- */
+/* off-screen sections skip style/layout/paint until they approach the viewport */
+.page > div > section.section, .ftr { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* decorative loops run a limited number of times instead of forever */
+.h3d-scroll i { animation-iteration-count: 4; }
+.pin { animation-iteration-count: 3; }

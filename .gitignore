@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# build output (regenerated with: npm run build)
+dist/
+dist-ssr/
+
+# local tool state
+.impeccable/
+
+# env & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
