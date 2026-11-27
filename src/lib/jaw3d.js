@@ -308,6 +308,20 @@ export function createJaw(container, { onReady } = {}) {
   const api = {
     setProgress(p) { if (Math.abs(p - prog) < 0.0005) return; prog = p; pose(p); kick(); },
     shot(w, h) { const ow = container.clientWidth, oh = container.clientHeight; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; const dd = camera.position.length(); const vh = 2 * dd * Math.tan((camera.fov * D2R) / 2); model.scale.setScalar(Math.min(1.15, (vh * w / h * 0.94) / 96, (vh * 0.94) / 62)); camera.updateProjectionMatrix(); jaws.rotation.set(0.1, 0.22, 0); renderer.render(scene, camera); const url = renderer.domElement.toDataURL("image/webp", 0.9); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(ow, oh, false); resize(); kick(); return url; },
+    /** Offscreen still at progress p (used to pre-render the phone frame sequence). */
+    frame(w, h, p, zoom = 1, ox = 0) {
+      pose(p);
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h;
+      const dd = camera.position.length(), vh = 2 * dd * Math.tan((camera.fov * D2R) / 2);
+      model.scale.setScalar(Math.min(1.15, (vh * w / h * 0.94) / 96, (vh * 0.94) / 62) * zoom);
+      model.position.set(ox, -1.5, 0);
+      camera.updateProjectionMatrix();
+      jaws.rotation.set(0.1, 0.22 * (1 - ease(seg(p, 0, 0.35))), 0);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL("image/webp", 0.8);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); resize(); pose(prog); kick();
+      return url;
+    },
     dispose() {
       cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); ro.disconnect(); io.disconnect();
       scene.traverse((o) => { o.geometry?.dispose?.(); });

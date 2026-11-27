@@ -26,32 +26,43 @@ export default function Hero3D() {
     setPct(Math.round(Math.min(1, Math.max(0, (v - 0.3) / 0.5)) * 100));
   });
 
-  // The 3D engine (three.js) loads only after the visitor interacts — the first paint is a light, identical still image.
+  // Desktop: live three.js model, loaded after the first interaction (first paint is an identical still image).
+  // Phones/tablets: a pre-rendered frame sequence of the same model — WebGL setup takes several seconds on a
+  // phone, long enough for the visitor to scroll past the whole story before anything moves.
   useEffect(() => {
-    let disposed = false, started = false;
+    let disposed = false, started = false, timer = 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const phone = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    const mount = (create) => {
+      if (disposed || !stage.current) return;
+      try {
+        api.current = create(stage.current, { onReady: () => setReady(true) });
+        api.current.setProgress(reduce ? 1 : scrollYProgress.get());
+      } catch { setFailed(true); }
+    };
     const start = () => {
       if (started || disposed) return; started = true;
+      clearTimeout(timer);
       events.forEach((e) => removeEventListener(e, start));
-      import("../lib/jaw3d.js").then(({ createJaw }) => {
-        if (disposed || !stage.current) return;
-        try {
-          api.current = createJaw(stage.current, { onReady: () => setReady(true) });
-          api.current.setProgress(reduce ? 1 : scrollYProgress.get());
-        } catch { setFailed(true); }
-      }).catch(() => setFailed(true));
+      const load = phone ? import("../lib/jawFrames.js").then((m) => m.createFrames) : import("../lib/jaw3d.js").then((m) => m.createJaw);
+      load.then(mount).catch(() => setFailed(true));
     };
     const events = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown", "wheel"];
     events.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
     if (scrollY > 40) start();
-    return () => { disposed = true; events.forEach((e) => removeEventListener(e, start)); api.current?.dispose(); api.current = null; };
+    // phones: frames are light, so start fetching them shortly after load even before the first touch
+    if (phone) timer = setTimeout(start, 1200);
+    return () => { disposed = true; clearTimeout(timer); events.forEach((e) => removeEventListener(e, start)); api.current?.dispose(); api.current = null; };
   }, []); // eslint-disable-line
 
   return (
     <section className="h3d" ref={sec} aria-label="تقويم الأسنان: من الفراغات وعدم الانتظام إلى ابتسامة متناسقة">
       <div className="h3d-pin">
         <div className={`h3d-stage${ready ? " ready" : ""}`} ref={stage} aria-hidden="true">
-          <img className="h3d-poster" src="/assets/img/hero-jaw.webp" srcSet="/assets/img/hero-jaw-640.webp 640w, /assets/img/hero-jaw-900.webp 900w, /assets/img/hero-jaw.webp 1200w" sizes="(max-width:1100px) 100vw, 58vw" alt="" width="1200" height="900" fetchPriority="high" decoding="async" />
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/assets/img/h3d/f00.webp" type="image/webp" />
+            <img className="h3d-poster" src="/assets/img/hero-jaw.webp" srcSet="/assets/img/hero-jaw-640.webp 640w, /assets/img/hero-jaw-900.webp 900w, /assets/img/hero-jaw.webp 1200w" sizes="(max-width:1100px) 100vw, 58vw" alt="" width="1200" height="900" fetchPriority="high" decoding="async" />
+          </picture>
         </div>
         <div className="container h3d-ui">
           <div className={`h3d-intro${step === 0 ? " on" : ""}`}>
